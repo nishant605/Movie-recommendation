@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMatch — AI Movie Recommendations</title>
+    <meta name="description" content="Discover your next favorite movie with AI-powered recommendations. Browse trending films, explore genres, and build your watchlist.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-gradient-1"></div>
+        <div class="bg-gradient-2"></div>
+        <div class="bg-gradient-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo" id="nav-logo">
+                <i class="fas fa-film"></i>
+                <span>CineMatch</span>
+            </a>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link active" data-section="hero">Home</a>
+                <a href="#trending" class="nav-link" data-section="trending">Trending</a>
+                <a href="#recommend" class="nav-link" data-section="recommend">Discover</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-btn watchlist-toggle" id="watchlist-toggle" title="My Watchlist">
+                    <i class="fas fa-bookmark"></i>
+                    <span class="watchlist-count" id="watchlist-count">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-backdrop" id="hero-backdrop">
+            <div class="hero-backdrop-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-sparkles"></i>
+                <span>AI-Powered Recommendations</span>
+            </div>
+            <h1 class="hero-title">
+                Discover Movies<br>
+                You'll <span class="gradient-text">Love</span>
+            </h1>
+            <p class="hero-subtitle">
+                Get personalized movie recommendations powered by machine learning. 
+                Find hidden gems and blockbusters tailored to your taste.
+            </p>
+            <!-- Search Box -->
+            <div class="search-container" id="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search for a movie..." 
+                        autocomplete="off"
+                    >
+                    <button class="search-btn" id="search-btn" disabled>
+                        <span>Find Similar</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="search-suggestions" id="search-suggestions"></div>
+            </div>
+            <!-- Quick Tags -->
+            <div class="quick-picks">
+                <span class="quick-label">Popular picks:</span>
+                <button class="quick-tag" data-movie="Avatar">Avatar</button>
+                <button class="quick-tag" data-movie="The Dark Knight">The Dark Knight</button>
+                <button class="quick-tag" data-movie="Inception">Inception</button>
+                <button class="quick-tag" data-movie="Interstellar">Interstellar</button>
+                <button class="quick-tag" data-movie="Titanic">Titanic</button>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>Scroll to explore</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Featured Movies Carousel -->
+    <section class="section trending-section" id="trending">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fas fa-fire"></i>
+                        Trending Now
+                    </h2>
+                    <p class="section-subtitle">Most popular picks from our collection</p>
+                </div>
+                <button class="refresh-btn" id="refresh-trending" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+            <div class="trending-carousel" id="trending-carousel">
+                <div class="carousel-track" id="trending-track">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+            <div class="carousel-controls">
+                <button class="carousel-btn carousel-prev" id="trending-prev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-btn carousel-next" id="trending-next">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Section -->
+    <section class="section recommendations-section" id="recommend">
+        <div class="container">
+            <div class="section-header" id="rec-header" style="display:none;">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span id="rec-title-text">Recommendations</span>
+                    </h2>
+                    <p class="section-subtitle" id="rec-subtitle">Movies you might enjoy based on your selection</p>
+                </div>
+                <div class="rec-controls">
+                    <div class="genre-filter" id="genre-filter">
+                        <button class="genre-chip active" data-genre="all">All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loading-state" style="display:none;">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="loading-text">Analyzing movie similarities...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-illustration">
+                    <i class="fas fa-popcorn"></i>
+                </div>
+                <h3>Ready to discover?</h3>
+                <p>Search for a movie above and we'll find similar films you'll love</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="results-grid" id="results-grid"></div>
+        </div>
+    </section>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="movie-modal">
+            <button class="modal-close" id="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-backdrop" id="modal-backdrop">
+                <div class="modal-backdrop-overlay"></div>
+            </div>
+            <div class="modal-content">
+                <div class="modal-poster-wrap">
+                    <img class="modal-poster" id="modal-poster" src="" alt="">
+                    <div class="modal-rating-badge" id="modal-rating-badge">
+                        <i class="fas fa-star"></i>
+                        <span id="modal-rating">0</span>
+                    </div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-meta-tags" id="modal-genres"></div>
+                    <h2 class="modal-title" id="modal-title"></h2>
+                    <p class="modal-tagline" id="modal-tagline"></p>
+                    <div class="modal-meta">
+                        <span id="modal-year"><i class="fas fa-calendar"></i> —</span>
+                        <span id="modal-runtime"><i class="fas fa-clock"></i> —</span>
+                        <span id="modal-language"><i class="fas fa-globe"></i> —</span>
+                    </div>
+                    <p class="modal-overview" id="modal-overview"></p>
+                    <div class="modal-details-grid">
+                        <div class="modal-detail" id="modal-director-wrap">
+                            <span class="detail-label">Director</span>
+                            <span class="detail-value" id="modal-director"></span>
+                        </div>
+                        <div class="modal-detail" id="modal-budget-wrap">
+                            <span class="detail-label">Budget</span>
+                            <span class="detail-value" id="modal-budget"></span>
+                        </div>
+                        <div class="modal-detail" id="modal-revenue-wrap">
+                            <span class="detail-label">Revenue</span>
+                            <span class="detail-value" id="modal-revenue"></span>
+                        </div>
+                        <div class="modal-detail" id="modal-status-wrap">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value" id="modal-status"></span>
+                        </div>
+                    </div>
+
+                    <!-- Cast Section -->
+                    <div class="modal-cast" id="modal-cast-section">
+                        <h3 class="cast-title">Top Cast</h3>
+                        <div class="cast-grid" id="modal-cast"></div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button class="btn-primary modal-watchlist-btn" id="modal-watchlist-btn">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Add to Watchlist</span>
+                        </button>
+                        <button class="btn-secondary modal-similar-btn" id="modal-similar-btn">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span>Find Similar</span>
+                        </button>
+                        <a class="btn-outline modal-trailer-btn" id="modal-trailer-btn" href="#" target="_blank" style="display:none;">
+                            <i class="fas fa-play"></i>
+                            <span>Watch Trailer</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watchlist Sidebar -->
+    <div class="watchlist-overlay" id="watchlist-overlay"></div>
+    <aside class="watchlist-sidebar" id="watchlist-sidebar">
+        <div class="watchlist-header">
+            <h3><i class="fas fa-bookmark"></i> My Watchlist</h3>
+            <button class="watchlist-close" id="watchlist-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="watchlist-body" id="watchlist-body">
+            <div class="watchlist-empty" id="watchlist-empty">
+                <i class="fas fa-film"></i>
+                <p>Your watchlist is empty</p>
+                <span>Click the bookmark icon on any movie to save it here</span>
+            </div>
+            <div class="watchlist-items" id="watchlist-items"></div>
+        </div>
+        <div class="watchlist-footer" id="watchlist-footer" style="display:none;">
+            <button class="btn-danger" id="clear-watchlist">
+                <i class="fas fa-trash-alt"></i>
+                Clear All
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="/" class="footer-logo">
+                        <i class="fas fa-film"></i>
+                        <span>CineMatch</span>
+                    </a>
+                    <p>AI-powered movie recommendations to help you discover your next favorite film.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#hero">Home</a>
+                    <a href="#trending">Trending</a>
+                    <a href="#recommend">Discover</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Data Source</h4>
+                    <a href="https://www.themoviedb.org/" target="_blank">TMDB API</a>
+                    <a href="https://www.kaggle.com/" target="_blank">Kaggle Dataset</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CineMatch. Built with <i class="fas fa-heart"></i> and Machine Learning.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
